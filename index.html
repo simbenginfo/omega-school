@@ -22,7 +22,8 @@ a{color:inherit}
 <script>
 var SITE = 'https://script.google.com/macros/s/AKfycbx-_wb35R848HaWM3AG_d-5EG78UaMbylkXP2S22rqpEnUd3sqNQEGJsUdn1Dgatfumog/exec';
 var wanted = (new URLSearchParams(location.search).get('page') || '').replace(/[^a-z]/g, '');
-if (wanted === 'admin') location.replace(SITE + '?page=admin');   // staff always sign in at the original address
+// Staff sign-in opens here only if the browser can prove to the website that this is the school's own page.
+if (wanted === 'admin' && !location.ancestorOrigins) location.replace(SITE + '?page=admin');
 else {
   var frame = document.createElement('iframe');
   frame.title = document.title;
