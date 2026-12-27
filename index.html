@@ -13,12 +13,19 @@
 <style>
 html,body{margin:0;height:100%;background:#fff;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-p{position:fixed;inset:40% 1rem auto;text-align:center;font:1rem/1.6 system-ui,sans-serif;color:#12264a}
-a{color:inherit}
+/* The school's own colours are shown for the few seconds Google needs to send the website. */
+#wait{color:#12264a;font-family:Georgia,serif}
+#wait i{display:block;height:39px;background:#0b1a35}
+#wait b{display:block;box-sizing:border-box;width:min(1180px,100% - 40px);height:79px;margin:auto;padding-top:17px;font-size:1.23rem;line-height:1.2}
+#wait u{display:block;height:100vh;background:#12264a}
+#slow{position:fixed;inset:45% 1rem auto;text-align:center}
+#slow button{font:600 1rem system-ui,sans-serif;padding:12px 24px;border:0;border-radius:3px;background:#e6c983;color:#0b1a35;cursor:pointer}
 </style>
 </head>
 <body>
-<p>Loading the school website. If nothing appears, <a href="https://script.google.com/macros/s/AKfycbx-_wb35R848HaWM3AG_d-5EG78UaMbylkXP2S22rqpEnUd3sqNQEGJsUdn1Dgatfumog/exec">open it directly</a>.</p>
+<div id="wait"><i></i><b>2in1 Omega Public<br>School and Kindergarten</b><u></u></div>
+<div id="slow" hidden><button type="button" onclick="location.reload()">Try again</button></div>
+<noscript><style>#wait u{display:none}</style><a href="https://script.google.com/macros/s/AKfycbx-_wb35R848HaWM3AG_d-5EG78UaMbylkXP2S22rqpEnUd3sqNQEGJsUdn1Dgatfumog/exec">Open the school website</a></noscript>
 <script>
 var SITE = 'https://script.google.com/macros/s/AKfycbx-_wb35R848HaWM3AG_d-5EG78UaMbylkXP2S22rqpEnUd3sqNQEGJsUdn1Dgatfumog/exec';
 var wanted = (new URLSearchParams(location.search).get('page') || '').replace(/[^a-z]/g, '');
@@ -30,12 +37,17 @@ else {
   frame.allow = 'fullscreen';
   frame.src = SITE + '?embed=1' + (wanted ? '&page=' + wanted : '');
   document.body.appendChild(frame);
+  // Shown only if the website has not arrived after 25 seconds, for example on a broken connection.
+  var slow = setTimeout(function () { var box = document.getElementById('slow'); box.hidden = false; document.body.appendChild(box); }, 25000);
 }
 // The website reports which page is open, so this address can be copied and shared.
 addEventListener('message', function (e) {
   var d = e.data;
   if (!/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin) && location.hostname !== 'localhost') return;
   if (!d || !/^[a-z]+$/.test(d.omegaPage || '')) return;
+  clearTimeout(slow);
+  document.getElementById('slow').hidden = true;
+  document.getElementById('wait').hidden = true;
   history.replaceState(history.state, '', location.pathname + (d.omegaPage === 'home' ? '' : '?page=' + d.omegaPage));
   document.title = String(d.title || '').slice(0, 150);
 });
